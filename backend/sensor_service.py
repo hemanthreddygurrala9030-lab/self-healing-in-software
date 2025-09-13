@@ -232,12 +232,9 @@ class SensorService:
 
     def _monitoring_loop(self):
         """Main monitoring loop that runs in a separate thread"""
-        asyncio.set_event_loop(asyncio.new_event_loop())
-        loop = asyncio.get_event_loop()
-        
         while self.running:
             try:
-                loop.run_until_complete(self._process_sensor_cycle())
+                self._process_sensor_cycle()
                 time.sleep(self.sample_interval)
             except Exception as e:
                 logger.error(f"Error in monitoring loop: {e}")
