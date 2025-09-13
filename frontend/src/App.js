@@ -146,6 +146,7 @@ const SensorDashboard = () => {
   const [wsConnected, setWsConnected] = useState(false);
   const [loading, setLoading] = useState(true);
   const wsRef = useRef(null);
+  const pollingIntervalRef = useRef(null);
 
   // Initialize WebSocket connection
   useEffect(() => {
