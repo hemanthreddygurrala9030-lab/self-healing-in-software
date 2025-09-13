@@ -6,6 +6,9 @@ const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 const WS_URL = BACKEND_URL.replace('https://', 'wss://').replace('http://', 'ws://');
 
+console.log('Backend URL:', BACKEND_URL);
+console.log('WebSocket URL:', WS_URL);
+
 // Components
 const StatusIndicator = ({ status, label }) => {
   const getColor = () => {
