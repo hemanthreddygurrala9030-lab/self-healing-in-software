@@ -150,16 +150,18 @@ const SensorDashboard = () => {
   // Initialize WebSocket connection
   useEffect(() => {
     const connectWebSocket = () => {
+      console.log('Attempting WebSocket connection to:', `${WS_URL}/ws/sensor`);
       const ws = new WebSocket(`${WS_URL}/ws/sensor`);
       wsRef.current = ws;
 
       ws.onopen = () => {
-        console.log('WebSocket connected');
+        console.log('WebSocket connected successfully');
         setWsConnected(true);
       };
 
       ws.onmessage = (event) => {
         const message = JSON.parse(event.data);
+        console.log('WebSocket message received:', message.type);
         
         if (message.type === 'initial_data' || message.type === 'sensor_update') {
           setCurrentData(message.data);
@@ -167,8 +169,8 @@ const SensorDashboard = () => {
         }
       };
 
-      ws.onclose = () => {
-        console.log('WebSocket disconnected');
+      ws.onclose = (event) => {
+        console.log('WebSocket disconnected:', event.code, event.reason);
         setWsConnected(false);
         // Reconnect after 3 seconds
         setTimeout(connectWebSocket, 3000);
@@ -177,12 +179,42 @@ const SensorDashboard = () => {
       ws.onerror = (error) => {
         console.error('WebSocket error:', error);
         setWsConnected(false);
+        
+        // Fallback to HTTP polling if WebSocket fails
+        if (!wsConnected) {
+          console.log('Falling back to HTTP polling');
+          setTimeout(() => {
+            fetchCurrentData();
+          }, 1000);
+        }
       };
+    };
+
+    const fetchCurrentData = async () => {
+      try {
+        const response = await axios.get(`${API}/sensor/current`);
+        setCurrentData(response.data);
+        setLoading(false);
+        console.log('HTTP fallback data fetched');
+      } catch (error) {
+        console.error('Error fetching current data:', error);
+      }
     };
 
     connectWebSocket();
 
+    // Fallback polling if WebSocket doesn't connect within 5 seconds
+    const fallbackTimer = setTimeout(() => {
+      if (!wsConnected) {
+        console.log('WebSocket connection timeout, using HTTP fallback');
+        fetchCurrentData();
+        const interval = setInterval(fetchCurrentData, 2000);
+        return () => clearInterval(interval);
+      }
+    }, 5000);
+
     return () => {
+      clearTimeout(fallbackTimer);
       if (wsRef.current) {
         wsRef.current.close();
       }
