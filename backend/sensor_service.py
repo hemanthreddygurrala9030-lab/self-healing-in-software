@@ -201,11 +201,17 @@ class SensorService:
         self.sample_interval = float(os.environ.get('SAMPLE_INTERVAL', 2.0))
         self.api_poll_interval = float(os.environ.get('API_POLL_INTERVAL', 60.0))
 
-    async def store_reading(self, reading_data: Dict[str, Any]):
-        """Store sensor reading in MongoDB"""
+    def store_reading_sync(self, reading_data: Dict[str, Any]):
+        """Store sensor reading in MongoDB (synchronous version for background thread)"""
         try:
+            import pymongo
+            # Use synchronous pymongo client for background thread
+            sync_client = pymongo.MongoClient(os.environ['MONGO_URL'])
+            sync_db = sync_client[os.environ['DB_NAME']]
+            
             reading_data['timestamp'] = datetime.now(timezone.utc)
-            await self.db.sensor_readings.insert_one(reading_data)
+            sync_db.sensor_readings.insert_one(reading_data)
+            sync_client.close()
         except Exception as e:
             logger.error(f"Error storing reading: {e}")
 
