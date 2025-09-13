@@ -240,7 +240,7 @@ class SensorService:
                 logger.error(f"Error in monitoring loop: {e}")
                 time.sleep(1.0)  # Brief pause before retrying
 
-    async def _process_sensor_cycle(self):
+    def _process_sensor_cycle(self):
         """Process one cycle of sensor reading and data fusion"""
         try:
             # 1) Read local sensor
@@ -300,7 +300,7 @@ class SensorService:
             }
 
             # 7) Store in database
-            await self.store_reading(self.current_data.copy())
+            self.store_reading_sync(self.current_data.copy())
 
         except Exception as e:
             logger.error(f"Error in sensor cycle: {e}")
