@@ -323,6 +323,14 @@ class SensorService:
         try:
             cursor = self.db.sensor_readings.find().sort("timestamp", -1).limit(limit)
             readings = await cursor.to_list(length=limit)
+            
+            # Convert ObjectId to string for JSON serialization
+            for reading in readings:
+                if '_id' in reading:
+                    reading['_id'] = str(reading['_id'])
+                if 'timestamp' in reading:
+                    reading['timestamp'] = reading['timestamp'].isoformat()
+            
             return readings
         except Exception as e:
             logger.error(f"Error fetching readings: {e}")
