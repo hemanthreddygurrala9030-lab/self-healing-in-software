@@ -203,7 +203,7 @@ const SensorDashboard = () => {
 
     connectWebSocket();
 
-    // Fallback polling if WebSocket doesn't connect within 5 seconds
+    // Fallback polling if WebSocket doesn't connect within 2 seconds
     const fallbackTimer = setTimeout(() => {
       if (!wsConnected) {
         console.log('WebSocket connection timeout, using HTTP fallback');
@@ -211,7 +211,7 @@ const SensorDashboard = () => {
         const interval = setInterval(fetchCurrentData, 2000);
         return () => clearInterval(interval);
       }
-    }, 5000);
+    }, 2000);
 
     return () => {
       clearTimeout(fallbackTimer);
