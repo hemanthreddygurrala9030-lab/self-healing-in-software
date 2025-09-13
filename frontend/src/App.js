@@ -209,13 +209,15 @@ const SensorDashboard = () => {
       if (!wsConnected) {
         console.log('WebSocket connection timeout, using HTTP fallback');
         fetchCurrentData();
-        const interval = setInterval(fetchCurrentData, 2000);
-        return () => clearInterval(interval);
+        pollingIntervalRef.current = setInterval(fetchCurrentData, 2000);
       }
     }, 2000);
 
     return () => {
       clearTimeout(fallbackTimer);
+      if (pollingIntervalRef.current) {
+        clearInterval(pollingIntervalRef.current);
+      }
       if (wsRef.current) {
         wsRef.current.close();
       }
