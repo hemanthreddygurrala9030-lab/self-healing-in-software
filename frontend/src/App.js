@@ -203,6 +203,9 @@ const SensorDashboard = () => {
     };
 
     connectWebSocket();
+    
+    // Also try to fetch data immediately via HTTP as backup
+    fetchCurrentData();
 
     // Fallback polling if WebSocket doesn't connect within 2 seconds
     const fallbackTimer = setTimeout(() => {
